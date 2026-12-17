@@ -1,0 +1,19 @@
+name: BagueBridge
+options:
+  bundleIdPrefix: com.bagueia
+  deploymentTarget:
+    iOS: "16.0"
+targets:
+  BagueBridge:
+    type: application
+    platform: iOS
+    sources:
+      - path: BagueBridge
+        excludes:
+          - Info.plist
+    settings:
+      base:
+        INFOPLIST_FILE: BagueBridge/Info.plist
+        PRODUCT_BUNDLE_IDENTIFIER: com.bagueia.bridge
+        SWIFT_VERSION: "5.9"
+        GENERATE_INFOPLIST_FILE: NO

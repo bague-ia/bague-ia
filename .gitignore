@@ -1,0 +1,16 @@
+# Environnement & secrets
+.env
+ai-agent/.env
+.venv/
+venv/
+__pycache__/
+*.py[cod]
+
+# Données locales générées pendant les tests
+ai-agent/notes.md
+ring-simulator/sample_7s.wav
+ring-simulator/received_7s.wav
+
+# Artefacts de build iOS
+ios-bridge/BagueBridge.xcodeproj/
+ios-bridge/build/

@@ -1,0 +1,18 @@
+# PRD : Prototype Bague Connectée "Voice-to-AI Agent" (Mode Simulation & 100% Gratuit)
+
+## 1. Objectif & Contraintes Critiques
+- **Zéro matériel requis pour la V1 :** L'intégralité du flux doit être testable via des simulateurs logiciels avant tout achat électronique.
+- **Zéro coût (100 % Gratuit) :** Aucune API payante. Utilisation exclusive d'outils gratuits (Apple Speech natif pour le STT, Google Gemini Free Tier via Google AI Studio pour le LLM, exécution locale).
+- **Validation séquentielle :** Chaque brique doit être testée et validée unitairement avant de passer à la suivante.
+
+## 2. Architecture Logicielle (3 Modules)
+1. `/ring-simulator` (Python) : Simule la bague physique (serveur BLE périphérique / GATT) qui envoie un flux audio de 7 secondes (compressé ADPCM ou WAV 16kHz mono) lors d'un appui sur une touche clavier (simulant le bouton physique).
+2. `/ios-bridge` (Swift / SwiftUI) : Application iOS capable de tourner en arrière-plan (`bluetooth-central`), recevoir les paquets BLE du simulateur, transcrire l'audio gratuitement via le framework natif Apple `Speech` (`SFSpeechRecognizer`), et envoyer le texte au backend.
+3. `/ai-agent` (Python / FastAPI) : Serveur local recevant le texte transcrit et exécutant un agent IA autonome utilisant l'API gratuite de Google Gemini (`google-genai`) avec des outils locaux (prise de notes dans un fichier Markdown, recherche web gratuite DuckDuckGo, et exécution de commandes/webhooks).
+4. `/firmware` (C++ / PlatformIO - Préparation) : Code prêt pour Seeed Studio XIAO nRF52840 Sense (à flasher uniquement une fois la simulation validée).
+
+## 3. Plan de Validation Étape par Étape
+- **Étape 1 (Agent IA) :** Créer `/ai-agent` et tester en ligne de commande qu'une phrase envoyée déclenche bien une action concrète via Gemini (Free Tier).
+- **Étape 2 (Simulateur de Bague) :** Créer `/ring-simulator` qui émet un service BLE GATT et envoie un échantillon vocal de 7 secondes quand on appuie sur la barre d'espace.
+- **Étape 3 (App iOS & Transcription) :** Créer `/ios-bridge` qui se connecte au simulateur BLE, reconstitue l'audio, le transcrit avec Apple Speech et l'envoie à `/ai-agent`.
+- **Étape 4 (Firmware réel) :** Générer le code C++ équivalent au simulateur pour le XIAO nRF52840 Sense.

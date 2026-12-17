@@ -1,0 +1,61 @@
+name: Build iOS Unsigned IPA
+
+on:
+  workflow_dispatch:
+  push:
+    branches: ["main", "master"]
+    paths:
+      - "ios-bridge/**"
+      - ".github/workflows/build-ios.yml"
+
+permissions:
+  contents: read
+
+jobs:
+  build-ipa:
+    name: Compiler BagueBridge.ipa (non signé)
+    runs-on: macos-latest
+
+    steps:
+      - name: Récupérer le code
+        uses: actions/checkout@v4
+
+      - name: Vérifier Xcode
+        run: xcodebuild -version
+
+      - name: Installer XcodeGen
+        run: brew install xcodegen
+
+      - name: Générer le projet Xcode
+        working-directory: ios-bridge
+        run: xcodegen generate
+
+      - name: Compiler l'archive iOS (sans signature)
+        working-directory: ios-bridge
+        run: |
+          xcodebuild archive \
+            -project "BagueBridge.xcodeproj" \
+            -scheme "BagueBridge" \
+            -configuration Release \
+            -sdk iphoneos \
+            -destination "generic/platform=iOS" \
+            -archivePath "build/unsigned.xcarchive" \
+            CODE_SIGNING_ALLOWED=NO \
+            CODE_SIGNING_REQUIRED=NO \
+            CODE_SIGN_IDENTITY=""
+
+      - name: Empaqueter en IPA pour Sideloadly
+        working-directory: ios-bridge
+        run: |
+          mkdir -p build/Payload
+          cp -r "build/unsigned.xcarchive/Products/Applications/BagueBridge.app" "build/Payload/"
+          cd build
+          zip -qry "BagueBridge-unsigned.ipa" Payload
+          shasum -a 256 "BagueBridge-unsigned.ipa"
+
+      - name: Publier l'artefact IPA
+        uses: actions/upload-artifact@v4
+        with:
+          name: BagueBridge-unsigned-ipa
+          path: ios-bridge/build/BagueBridge-unsigned.ipa
+          retention-days: 14
