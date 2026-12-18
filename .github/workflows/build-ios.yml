@@ -14,7 +14,7 @@ permissions:
 jobs:
   build-ipa:
     name: Compiler BagueBridge.ipa (non signé)
-    runs-on: macos-latest
+    runs-on: macos-15-intel
 
     steps:
       - name: Récupérer le code
